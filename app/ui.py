@@ -21,6 +21,35 @@ BYTES_PER_SAMPLE = 4  # pw-record --format f32
 MIN_LEVEL_DB = -60.0
 MAX_LEVEL_DB = 0.0
 BAR_WIDTH = 13
+
+# 3-row-tall ASCII glyphs, so the clock reads from across the room.
+CLOCK_GLYPHS: dict[str, tuple[str, str, str]] = {
+    "0": ("111", "1 1", "111"),
+    "1": (" 1 ", "111", " 1 "),
+    "2": ("111", "  1", "111"),
+    "3": ("111", "  1", "111"),
+    "4": ("1 1", "111", "  1"),
+    "5": ("111", "1 1", "111"),
+    "6": ("111", "1 1", "111"),
+    "7": ("111", "  1", "  1"),
+    "8": ("111", "1 1", "111"),
+    "9": ("111", "1 1", "111"),
+    ":": ("   ", "1   1", "   "),
+}
+
+
+def render_clock_lines(time_text: str) -> list[str]:
+    """Render HH:MM as 3 rows of ASCII art, one row per line."""
+    rows: list[str] = ["", "", ""]
+    for char in time_text:
+        glyph = CLOCK_GLYPHS.get(char)
+        if glyph is None:
+            continue
+        for row_index, row in enumerate(rows):
+            rows[row_index] = row + glyph[row_index]
+    return rows
+
+
 CPU_TEMP_PATH = Path("/sys/class/thermal/thermal_zone0/temp")
 
 
@@ -334,7 +363,15 @@ class TerminalUI:
         lines.append("")
         lines.append("")
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
-        lines.append(f" {datetime.now():%H:%M}              {cpu_temp:.1f}\u00b0C" if cpu_temp is not None else "CPU temp: unavailable")
+        clock_rows = render_clock_lines(f"{datetime.now():%H:%M}")
+        if cpu_temp is not None:
+            lines.append(clock_rows[0] + f"   {cpu_temp:.1f}\u00b0C")
+            lines.append(clock_rows[1])
+            lines.append(clock_rows[2])
+        else:
+            lines.append(clock_rows[0] + "   CPU temp: unavailable")
+            lines.append(clock_rows[1])
+            lines.append(clock_rows[2])
         if self.footer is not None:
             lines.extend(self.footer())
         return lines

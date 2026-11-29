@@ -26,9 +26,9 @@ BAR_WIDTH = 13
 # ``|`` is the vertical stroke, ``-`` the horizontal one; ``|`` + ``-`` at the
 # junctions is the corner, which keeps every character a plain ASCII one.
 CLOCK_GLYPHS: dict[str, tuple[str, str, str]] = {
-    "0": ("---", "| |", "---"),
-    "1": (" | ", "|-|", " | "),
-    "2": ("---", "  |", "---"),
+    "0": ("┏┓", "┃┫", "┗┛"),
+    "1": ("┓", "┃", "┻"),
+    "2": ("┏┓", "┏┛", "┗━"),
     "3": ("---", "  |", "---"),
     "4": ("- -", "|-|", "  |"),
     "5": ("---", "| -", "---"),

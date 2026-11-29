@@ -286,7 +286,7 @@ class TerminalUITests(unittest.TestCase):
         first_block = first[2:5]
         second_block = second[2:5]
         self.assertEqual(first_block[0], "------   ------   CPU temp: unavailable")
-        self.assertEqual(first_block[1], "  |  -  |   |  |  |")
+        self.assertEqual(first_block[1], "  |  | |   |  |")
         self.assertEqual(first_block[2], "------   ------")
         self.assertNotEqual(first_block, second_block)
 

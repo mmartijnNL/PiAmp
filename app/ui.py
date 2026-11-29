@@ -47,7 +47,7 @@ GLYPHS: dict[str, tuple[str, str, str]] = {
           "┗┛"),
     "7": ("━┓", 
           " ┃", 
-          " ┃"),
+          " ╹"),
     "8": ("┏┓", 
           "┣┫", 
           "┗┛"),
@@ -57,9 +57,9 @@ GLYPHS: dict[str, tuple[str, str, str]] = {
     ":": ("   ", 
           " • ", 
           " • "),
-    "°": (" ● ", 
-          "   ", 
-          "   "),
+    "°": (" ●", 
+          "  ", 
+          "  "),
     ".": (" ", 
           " ", 
           "•"),
@@ -399,7 +399,7 @@ class TerminalUI:
         time_text = f"{datetime.now():%H:%M}"
         rows = render_glyph_lines(f"  {time_text}")
         if cpu_temp is not None:
-            rows = render_glyph_lines(f"  {time_text}   {cpu_temp:.1f}\u00b0C")
+            rows = render_glyph_lines(f"  {time_text}       {cpu_temp:.1f}\u00b0C")
                    
         for row_index in range(3):
             lines.append(f"{rows[row_index]}")

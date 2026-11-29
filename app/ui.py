@@ -23,9 +23,7 @@ MAX_LEVEL_DB = 0.0
 BAR_WIDTH = 13
 
 # 3-row-tall box-drawing glyphs, so the clock reads from across the room.
-# ``|`` is the vertical stroke, ``-`` the horizontal one; ``|`` + ``-`` at the
-# junctions is the corner, which keeps every character a plain ASCII one.
-CLOCK_GLYPHS: dict[str, tuple[str, str, str]] = {
+GLYPHS: dict[str, tuple[str, str, str]] = {
     "0": ("┏┓", 
           "┃┫", 
           "┗┛"),
@@ -59,14 +57,23 @@ CLOCK_GLYPHS: dict[str, tuple[str, str, str]] = {
     ":": ("   ", 
           " • ", 
           " • "),
+    "°": (" ● ", 
+          "   ", 
+          "   "),
+    ".": (" ", 
+          " ", 
+          "•"),
+    "C": ("┏━ ", 
+          "┃  ", 
+          "┗━ "),
 }
 
 
-def render_clock_lines(time_text: str) -> list[str]:
-    """Render HH:MM as 3 rows of ASCII art, one row per line."""
+def render_glyph_lines(text: str) -> list[str]:
+    """Render a string as 3 rows of box-drawing ASCII art, one row per line."""
     rows: list[str] = ["", "", ""]
-    for char in time_text:
-        glyph = CLOCK_GLYPHS.get(char)
+    for char in text:
+        glyph = GLYPHS.get(char)
         if glyph is None:
             continue
         for row_index, row in enumerate(rows):
@@ -385,17 +392,15 @@ class TerminalUI:
             lines.append("   ".join(cells).rstrip())
 
         lines.append("")
-        lines.append("")
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
-        clock_rows = render_clock_lines(f"{datetime.now():%H:%M}")
+        time_text = f"{datetime.now():%H:%M}"
+        rows = render_glyph_lines(f"  {time_text}")
         if cpu_temp is not None:
-            lines.append(clock_rows[0] + f"   {cpu_temp:.1f}\u00b0C")
-            lines.append(clock_rows[1])
-            lines.append(clock_rows[2])
-        else:
-            lines.append(clock_rows[0] + "   CPU temp: unavailable")
-            lines.append(clock_rows[1])
-            lines.append(clock_rows[2])
+            rows = render_glyph_lines(f"  {time_text}   {cpu_temp:.1f}\u00b0C")
+                   
+        for row_index in range(3):
+            lines.append(f"{rows[row_index]}")
+
         if self.footer is not None:
             lines.extend(self.footer())
         return lines

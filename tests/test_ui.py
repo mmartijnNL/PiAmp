@@ -19,6 +19,7 @@ from app.ui import (
     plan_streams,
     read_cpu_temp_celsius,
     render_bar,
+    render_glyph_lines,
     resolve_streams,
 )
 from app.models import InputDefinition, SystemConfig, ZoneDefinition
@@ -281,13 +282,16 @@ class TerminalUITests(unittest.TestCase):
             first = meter.render_lines()
             second = meter.render_lines()
         # The clock is rendered as a 3-row ASCII-art block, preceded by two
-        # blank separator lines. The digits change between frames, so the
-        # three clock rows must differ.
+        # blank separator lines, with 3 leading spaces.
         first_block = first[2:5]
         second_block = second[2:5]
-        self.assertEqual(first_block[0], "------   ------   CPU temp: unavailable")
-        self.assertEqual(first_block[1], "  |  | |   |  |")
-        self.assertEqual(first_block[2], "------   ------")
+        expected_time_rows = render_glyph_lines("22:32")
+        expected_unavailable = render_glyph_lines("CPU temp unavailable")
+        for row_index in range(3):
+            self.assertEqual(
+                first_block[row_index],
+                f"   {expected_time_rows[row_index]}   {expected_unavailable[row_index]}",
+            )
         self.assertNotEqual(first_block, second_block)
 
     def test_status_block_shows_active_errors_and_clears_resolved_errors(self):
@@ -305,9 +309,10 @@ class TerminalUITests(unittest.TestCase):
             second_render = meter.render_lines()
             self.assertFalse(any("ERROR:" in line or "Last:" in line for line in second_render))
             self.assertTrue(meter.render().endswith("\033[J"))
-            # CPU temperature is appended to the first clock row (index 2,
-            # after two blank separator lines).
-            self.assertIn("42.0\u00b0C", first_render[2])
+            # CPU temperature is rendered as 3-row glyphs on the first row
+            # (index 2, after two blank separator lines).
+            expected_temp_rows = render_glyph_lines("42.0\u00b0C")
+            self.assertIn(expected_temp_rows[0], first_render[2])
 
     def _fake_proc(self, stdout: io.BytesIO) -> Mock:
         proc = Mock()

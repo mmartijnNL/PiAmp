@@ -275,11 +275,20 @@ class TerminalUITests(unittest.TestCase):
         meter = TerminalUI(streams=[], entries=[])
         with patch("app.ui.datetime") as clock:
             clock.now.side_effect = [
-                datetime(2026, 11, 19, 22, 32, 47),
-                datetime(2026, 11, 19, 22, 32, 48),
+                datetime(2026, 11, 19, 22, 32),
+                datetime(2026, 11, 19, 22, 33),
             ]
-            self.assertIn("Time: 22:32:47", meter.render_lines())
-            self.assertIn("Time: 22:32:48", meter.render_lines())
+            first = meter.render_lines()
+            second = meter.render_lines()
+        # The clock is rendered as a 3-row ASCII-art block, preceded by two
+        # blank separator lines. The digits change between frames, so the
+        # three clock rows must differ.
+        first_block = first[2:5]
+        second_block = second[2:5]
+        self.assertEqual(first_block[0], "111111   111111   CPU temp: unavailable")
+        self.assertEqual(first_block[1], "  1  11   1  1  1")
+        self.assertEqual(first_block[2], "111111   111111")
+        self.assertNotEqual(first_block, second_block)
 
     def test_status_block_shows_active_errors_and_clears_resolved_errors(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -296,7 +305,9 @@ class TerminalUITests(unittest.TestCase):
             second_render = meter.render_lines()
             self.assertFalse(any("ERROR:" in line or "Last:" in line for line in second_render))
             self.assertTrue(meter.render().endswith("\033[J"))
-            self.assertIn("CPU temp: 42.0\u00b0C", first_render)
+            # CPU temperature is appended to the first clock row (index 2,
+            # after two blank separator lines).
+            self.assertIn("42.0\u00b0C", first_render[2])
 
     def _fake_proc(self, stdout: io.BytesIO) -> Mock:
         proc = Mock()

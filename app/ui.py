@@ -25,7 +25,7 @@ BAR_WIDTH = 13
 # 3-row-tall box-drawing glyphs, so the clock reads from across the room.
 GLYPHS: dict[str, tuple[str, str, str]] = {
     "0": ("┏┓", 
-          "┃┫", 
+          "┃┃", 
           "┗┛"),
     "1": ("┓", 
           "┃", 
@@ -36,9 +36,9 @@ GLYPHS: dict[str, tuple[str, str, str]] = {
     "3": ("┏┓", 
           " ┫", 
           "┗┛"),
-    "4": ("┏┓", 
-          "┃┃", 
-          "┗╋"),
+    "4": ("╻╻", 
+          "┗╋", 
+          " ╹"),
     "5": ("┏━", 
           "┗┓", 
           "┗┛"),
@@ -63,9 +63,12 @@ GLYPHS: dict[str, tuple[str, str, str]] = {
     ".": (" ", 
           " ", 
           "•"),
-    "C": ("┏━ ", 
-          "┃  ", 
-          "┗━ "),
+    "C": ("┏", 
+          "┗", 
+          " "),
+    " ": ("  ", 
+          "  ", 
+          "  "),
 }
 
 

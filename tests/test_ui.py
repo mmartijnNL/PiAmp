@@ -276,7 +276,7 @@ class TerminalUITests(unittest.TestCase):
         with patch("app.ui.datetime") as clock:
             clock.now.side_effect = [
                 datetime(2026, 11, 19, 22, 32),
-                datetime(2026, 11, 19, 22, 33),
+                datetime(2026, 11, 19, 22, 45),
             ]
             first = meter.render_lines()
             second = meter.render_lines()
@@ -285,9 +285,9 @@ class TerminalUITests(unittest.TestCase):
         # three clock rows must differ.
         first_block = first[2:5]
         second_block = second[2:5]
-        self.assertEqual(first_block[0], "111111   111111   CPU temp: unavailable")
-        self.assertEqual(first_block[1], "  1  11   1  1  1")
-        self.assertEqual(first_block[2], "111111   111111")
+        self.assertEqual(first_block[0], "------   ------   CPU temp: unavailable")
+        self.assertEqual(first_block[1], "  |  -  |   |  |  |")
+        self.assertEqual(first_block[2], "------   ------")
         self.assertNotEqual(first_block, second_block)
 
     def test_status_block_shows_active_errors_and_clears_resolved_errors(self):

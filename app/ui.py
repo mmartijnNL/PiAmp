@@ -22,19 +22,21 @@ MIN_LEVEL_DB = -60.0
 MAX_LEVEL_DB = 0.0
 BAR_WIDTH = 13
 
-# 3-row-tall ASCII glyphs, so the clock reads from across the room.
+# 3-row-tall box-drawing glyphs, so the clock reads from across the room.
+# ``|`` is the vertical stroke, ``-`` the horizontal one; ``|`` + ``-`` at the
+# junctions is the corner, which keeps every character a plain ASCII one.
 CLOCK_GLYPHS: dict[str, tuple[str, str, str]] = {
-    "0": ("111", "1 1", "111"),
-    "1": (" 1 ", "111", " 1 "),
-    "2": ("111", "  1", "111"),
-    "3": ("111", "  1", "111"),
-    "4": ("1 1", "111", "  1"),
-    "5": ("111", "1 1", "111"),
-    "6": ("111", "1 1", "111"),
-    "7": ("111", "  1", "  1"),
-    "8": ("111", "1 1", "111"),
-    "9": ("111", "1 1", "111"),
-    ":": ("   ", "1   1", "   "),
+    "0": ("---", "| |", "---"),
+    "1": (" | ", "|-|", " | "),
+    "2": ("---", "  |", "---"),
+    "3": ("---", "  |", "---"),
+    "4": ("- -", "|-|", "  |"),
+    "5": ("---", "| -", "---"),
+    "6": ("---", "| -", "---"),
+    "7": ("---", "  |", "  |"),
+    "8": ("---", "|-|", "---"),
+    "9": ("---", "| -", "---"),
+    ":": ("   ", " | ", "   "),
 }
 
 

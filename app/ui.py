@@ -401,7 +401,7 @@ class TerminalUI:
         time_text = f"{datetime.now():%H:%M}"
         rows = render_glyph_lines(f"  {time_text}")
         if cpu_temp is not None:
-            rows[2] = f"{rows[2]}       {cpu_temp:1f}\u00b0C"
+            rows[2] = f"{rows[2]}       {cpu_temp:.0f}\u00b0C"
         
         for row_index, row in enumerate(rows):
             lines.append(f"{rows[row_index]}")

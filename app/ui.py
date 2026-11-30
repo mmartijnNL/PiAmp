@@ -79,7 +79,7 @@ GLYPHS: dict[str, tuple[str, str, str, str, str]] = {
           "   ", 
           " • ", 
           "   "),
-    ":": ("  ", 
+    " ": ("  ", 
           "  ", 
           "  ", 
           "  ", 
@@ -395,6 +395,7 @@ class TerminalUI:
 
     def render_lines(self, bar_width: int = BAR_WIDTH) -> list[str]:
         lines = []
+        lines.append("")
 
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
         time_text = f"{datetime.now():%H:%M}"

@@ -376,8 +376,6 @@ class TerminalUI:
         for entry in self.entries:
             if entry.side != side:
                 continue
-            if column:
-                column.append("")
             if not entry.indices:
                 column.extend([f"  --  {entry.label}", "(no channels configured)"])
                 continue

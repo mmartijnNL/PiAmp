@@ -22,59 +22,68 @@ MIN_LEVEL_DB = -60.0
 MAX_LEVEL_DB = 0.0
 BAR_WIDTH = 13
 
-# 3-row-tall box-drawing glyphs, so the clock reads from across the room.
-GLYPHS: dict[str, tuple[str, str, str]] = {
-    "0": ("┏┓", 
-          "┃┃", 
-          "┗┛"),
-    "1": ("┓", 
-          "┃", 
-          "┻"),
-    "2": ("┏┓", 
-          "┏┛", 
-          "┗━"),
-    "3": ("┏┓", 
-          " ┫", 
-          "┗┛"),
-    "4": ("╻╻", 
-          "┗╋", 
-          " ╹"),
-    "5": ("┏━", 
-          "┗┓", 
-          "┗┛"),
-    "6": ("┏┓", 
-          "┣┓", 
-          "┗┛"),
-    "7": ("━┓", 
-          " ┃", 
-          " ╹"),
-    "8": ("┏┓", 
-          "┣┫", 
-          "┗┛"),
-    "9": ("┏┓", 
-          "┗┫", 
-          "┗┛"),
+# 5-row-tall box-drawing glyphs, so the clock reads from across the room.
+GLYPHS: dict[str, tuple[str, str, str, str, str]] = {
+    "0": ("┏━┓ ", 
+          "┃ ┃ ", 
+          "┃ ┃ ", 
+          "┃ ┃ ", 
+          "┗━┛ "),
+    "1": ("┓ ", 
+          "┃ ", 
+          "┃ ", 
+          "┃ ", 
+          "┻ "),
+    "2": ("┏━┓ ", 
+          "  ┃ ", 
+          "┏━┛ ", 
+          "┃   ", 
+          "┗━━ "),
+    "3": ("┏━┓ ", 
+          "  ┃ ", 
+          "  ┫ ", 
+          "  ┃ ", 
+          "┗━┛ "),
+    "4": ("╻ ╻ ", 
+          "┃ ┃ ", 
+          "┗━╋ ", 
+          "  ┃ ", 
+          "  ╹ "),
+    "5": ("┏━┓ ", 
+          "┃   ", 
+          "┗━┓ ", 
+          "  ┃ ", 
+          "┗━┛ "),
+    "6": ("┏━┓ ", 
+          "┃   ", 
+          "┣━┓ ", 
+          "┃ ┃ ", 
+          "┗━┛ "),
+    "7": ("┏━┓ ", 
+          "  ┃ ", 
+          "  ┃ ", 
+          "  ┃ ", 
+          "  ╹ "),
+    "8": ("┏━┓ ", 
+          "┃ ┃ ", 
+          "┣━┫ ", 
+          "┃ ┃ ", 
+          "┗━┛ "),
+    "9": ("┏━┓ ", 
+          "┃ ┃ ", 
+          "┗━┫ ", 
+          "  ┃ ", 
+          "┗━┛ "),
     ":": ("   ", 
           " • ", 
-          " • "),
-    "°": (" ●", 
-          "  ", 
-          "  "),
-    ".": (" ", 
-          " ", 
-          "•"),
-    "C": ("┏", 
-          "┗", 
-          " "),
-    " ": ("  ", 
-          "  ", 
-          "  "),
+          "   ", 
+          " • ", 
+          "   "),
 }
 
 
 def render_glyph_lines(text: str) -> list[str]:
-    """Render a string as 3 rows of box-drawing ASCII art, one row per line."""
-    rows: list[str] = ["", "", ""]
+    rows: list[str] = ["", "", "", "", ""] 
     for char in text:
         glyph = GLYPHS.get(char)
         if glyph is None:
@@ -258,7 +267,7 @@ def render_bar(level_db: float, width: int = BAR_WIDTH) -> str:
     """Render a text VU bar for a level clamped to [MIN_LEVEL_DB, MAX_LEVEL_DB]."""
     span = MAX_LEVEL_DB - MIN_LEVEL_DB
     filled = int((level_db - MIN_LEVEL_DB) / span * width)
-    return "#" * max(0, min(width, filled))
+    return "▔" * max(0, min(width, filled))
 
 
 class StreamReader:
@@ -382,31 +391,32 @@ class TerminalUI:
         return column
 
     def render_lines(self, bar_width: int = BAR_WIDTH) -> list[str]:
-        """Lay the input column and zone column side by side, followed by a
-        fixed-size status block, so the frame stays short enough to fit the
-        terminal and be redrawn in place without growing over time."""
-        columns = [self._render_entry_column("input", bar_width), self._render_entry_column("zone", bar_width)]
-
-        widths = [max((len(line) for line in column), default=0) for column in columns]
-        height = max((len(column) for column in columns), default=0)
         lines = []
-        for row in range(height):
-            cells = [(column[row] if row < len(column) else "").ljust(width) for column, width in zip(columns, widths)]
-            lines.append("   ".join(cells).rstrip())
 
-        lines.append("")
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
         time_text = f"{datetime.now():%H:%M}"
         rows = render_glyph_lines(f"  {time_text}")
         if cpu_temp is not None:
-            rows = render_glyph_lines(f"  {time_text}       {cpu_temp:.1f}\u00b0C")
+            rows[2] = f"rows[2]       {cpu_temp:1f}\u00b0C"
                    
         for row_index in range(3):
             lines.append(f"{rows[row_index]}")
 
         if self.footer is not None:
             lines.extend(self.footer())
+            
+        lines.append("")
+        
+        columns = [self._render_entry_column("input", bar_width), self._render_entry_column("zone", bar_width)]
+
+        widths = [max((len(line) for line in column), default=0) for column in columns]
+        height = max((len(column) for column in columns), default=0)
+        for row in range(height):
+            cells = [(column[row] if row < len(column) else "").ljust(width) for column, width in zip(columns, widths)]
+            lines.append("   ".join(cells).rstrip())
+
         return lines
+
 
     def render(self) -> str:
         """Return a frame that overwrites the previous one in place."""

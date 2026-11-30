@@ -397,9 +397,9 @@ class TerminalUI:
         time_text = f"{datetime.now():%H:%M}"
         rows = render_glyph_lines(f"  {time_text}")
         if cpu_temp is not None:
-            rows[2] = f"rows[2]       {cpu_temp:1f}\u00b0C"
-                   
-        for row_index in range(3):
+            rows[2] = f"{rows[2]}       {cpu_temp:1f}\u00b0C"
+        
+        for row_index in range(len(rows[0])):
             lines.append(f"{rows[row_index]}")
 
         if self.footer is not None:

@@ -79,6 +79,11 @@ GLYPHS: dict[str, tuple[str, str, str, str, str]] = {
           "   ", 
           " • ", 
           "   "),
+    ":": ("  ", 
+          "  ", 
+          "  ", 
+          "  ", 
+          "  "),
 }
 
 

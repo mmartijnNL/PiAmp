@@ -399,7 +399,7 @@ class TerminalUI:
         if cpu_temp is not None:
             rows[2] = f"{rows[2]}       {cpu_temp:1f}\u00b0C"
         
-        for row_index in range(len(rows[0])):
+        for row_index, row in enumerate(rows):
             lines.append(f"{rows[row_index]}")
 
         if self.footer is not None:

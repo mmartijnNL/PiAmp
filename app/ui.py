@@ -234,7 +234,7 @@ def resolve_streams(streams: Sequence[StreamSpec], output: str) -> list[StreamSp
         node = candidates[0]
         positions = node.get("audio.position", [])
         if isinstance(positions, str):
-            positions = positions.strip("[]").replace(",","").split()
+            positions = [p for p in positions.strip("[]").split(",") if p]
         channel_map = tuple(positions)
         if not channel_map and node["media.class"] =="Stream/Output/Audio":
             channel_map = ("FL","FR")
@@ -400,7 +400,7 @@ class TerminalUI:
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
         time_seperator =":"
         if datetime.now().second % 2 == 0:
-            time_seperator =""
+            time_seperator =" "
         time_text = f"{datetime.now():%H{time_seperator}%M}"
         rows = render_glyph_lines(f" {time_text}")
         if cpu_temp is not None:

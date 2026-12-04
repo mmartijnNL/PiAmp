@@ -24,71 +24,71 @@ BAR_WIDTH = 13
 
 # 5-row-tall box-drawing glyphs, so the clock reads from across the room.
 GLYPHS: dict[str, tuple[str, str, str, str, str]] = {
-    "0": ("┏━┓ ", 
-          "┃ ┃ ", 
-          "┃ ┃ ", 
-          "┃ ┃ ", 
-          "┗━┛ "),
-    "1": ("┓ ", 
-          "┃ ", 
-          "┃ ", 
-          "┃ ", 
-          "┻ "),
-    "2": ("┏━┓ ", 
-          "  ┃ ", 
-          "┏━┛ ", 
-          "┃   ", 
-          "┗━━ "),
-    "3": ("┏━┓ ", 
-          "  ┃ ", 
-          "  ┫ ", 
-          "  ┃ ", 
-          "┗━┛ "),
-    "4": ("╻ ╻ ", 
-          "┃ ┃ ", 
-          "┗━╋ ", 
-          "  ┃ ", 
-          "  ╹ "),
-    "5": ("┏━┓ ", 
-          "┃   ", 
-          "┗━┓ ", 
-          "  ┃ ", 
-          "┗━┛ "),
-    "6": ("┏━┓ ", 
-          "┃   ", 
-          "┣━┓ ", 
-          "┃ ┃ ", 
-          "┗━┛ "),
-    "7": ("┏━┓ ", 
-          "  ┃ ", 
-          "  ┃ ", 
-          "  ┃ ", 
-          "  ╹ "),
-    "8": ("┏━┓ ", 
-          "┃ ┃ ", 
-          "┣━┫ ", 
-          "┃ ┃ ", 
-          "┗━┛ "),
-    "9": ("┏━┓ ", 
-          "┃ ┃ ", 
-          "┗━┫ ", 
-          "  ┃ ", 
-          "┗━┛ "),
-    ":": ("   ", 
-          " • ", 
-          "   ", 
-          " • ", 
-          "   "),
-    " ": ("  ", 
-          "  ", 
-          "  ", 
-          "  ", 
-          "  "),
+   "0": (" ┏━━┓ ", 
+         " ┃  ┃ ", 
+         " ┃  ┃ ", 
+         " ┃  ┃ ", 
+         " ┗━━┛ "),
+   "1": ("  ━┓  ", 
+         "   ┃  ", 
+         "   ┃  ", 
+         "   ┃  ", 
+         "  ━┻━ "),
+   "2": (" ┏━━┓ ", 
+         "    ┃ ", 
+         " ┏━━┛ ", 
+         " ┃    ", 
+         " ┗━━┛ "),
+   "3": (" ┏━━┓ ", 
+         "    ┃ ", 
+         "   ━┫ ", 
+         "    ┃ ", 
+         " ┗━━┛ "),
+   "4": (" ╻  ╻ ", 
+         " ┃  ┃ ", 
+         " ┗━━╋ ", 
+         "    ┃ ", 
+         "    ╹ "),
+   "5": (" ┏━━┓ ", 
+         " ┃    ", 
+         " ┗━━┓ ", 
+         "    ┃ ", 
+         " ┗━━┛ "),
+   "6": (" ┏━━┓ ", 
+         " ┃    ", 
+         " ┣━━┓ ", 
+         " ┃  ┃ ", 
+         " ┗━━┛ "),
+   "7": (" ┏━━┓ ", 
+         "    ┃ ", 
+         "    ┃ ", 
+         "    ┃ ", 
+         "    ╹ "),
+   "8": (" ┏━━┓ ", 
+         " ┃  ┃ ", 
+         " ┣━━┫ ", 
+         " ┃  ┃ ", 
+         " ┗━━┛ "),
+   "9": (" ┏━━┓ ", 
+         " ┃  ┃ ", 
+         " ┗━━┫ ", 
+         "    ┃ ", 
+         " ┗━━┛ "),
+   ":": ("   ", 
+         " • ", 
+         "   ", 
+         " • ", 
+         "   "),
+   " ": ("   ", 
+         "   ", 
+         "   ", 
+         "   ", 
+         "   "),
 }
 
 
 def render_glyph_lines(text: str) -> list[str]:
-    rows: list[str] = ["", "", "", "", ""] 
+    rows: list[str] = ["","","","",""] 
     for char in text:
         glyph = GLYPHS.get(char)
         if glyph is None:
@@ -111,15 +111,15 @@ class StreamSpec:
 
     def command(self, rate: int, frames: int) -> list[str]:
         command = [
-            "pw-record",
-            "--target", self.target,
-            "--rate", str(rate),
-            "--channels", str(self.channels),
-            "--format", "f32",
-            "--raw",
+           "pw-record",
+           "--target", self.target,
+           "--rate", str(rate),
+           "--channels", str(self.channels),
+           "--format","f32",
+           "--raw",
         ]
         if self.channel_map:
-            command += ["--channel-map", ",".join(self.channel_map)]
+            command += ["--channel-map",",".join(self.channel_map)]
         if self.properties:
             command += ["--properties", self.properties]
         command.append("-")
@@ -131,13 +131,13 @@ class MeterEntry:
     """One configured input or zone, metered at its loudest configured channel."""
 
     label: str
-    side: str  # "input" or "zone"
+    side: str  #"input" or"zone"
     stream_name: str
     indices: tuple[int, ...]
 
 
 def _normalize_device_name(name: str) -> str:
-    return re.sub(r"\s+", " ", name or "").strip().lower()
+    return re.sub(r"\s+","", name or"").strip().lower()
 
 
 def _source_channels(input_def: Any) -> list[int]:
@@ -155,7 +155,7 @@ def plan_streams(
     from those streams.
 
     A device is captured via its sink monitor (`stream.capture.sink = true`)
-    when it is only known as a sink (e.g. a "Built-in Audio Stereo" output
+    when it is only known as a sink (e.g. a"Built-in Audio Stereo" output
     being monitored as an input source); zones are always sink monitors,
     since a zone is by definition a playback device.
     """
@@ -171,7 +171,7 @@ def plan_streams(
     def register(device_name: str, channels: list[int], is_sink: bool) -> tuple[str, bool]:
         normalized = _normalize_device_name(device_name)
         key = (normalized, is_sink)
-        plan = plans.setdefault(key, {"device": device_name, "max_index": -1})
+        plan = plans.setdefault(key, {"device": device_name,"max_index": -1})
         if channels:
             plan["max_index"] = max(plan["max_index"], max(channels))
         return key
@@ -212,20 +212,20 @@ def resolve_streams(streams: Sequence[StreamSpec], output: str) -> list[StreamSp
     nodes = [
         obj["info"]["props"]
         for obj in json.loads(output)
-        if obj.get("type") == "PipeWire:Interface:Node"
-        and (obj.get("info") or {}).get("props", {}).get("media.class") in {"Audio/Source", "Audio/Sink", "Stream/Output/Audio"}
+        if obj.get("type") =="PipeWire:Interface:Node"
+        and (obj.get("info") or {}).get("props", {}).get("media.class") in {"Audio/Source","Audio/Sink","Stream/Output/Audio"}
     ]
     resolved: list[StreamSpec] = []
     for spec in streams:
-        media_class = "Audio/Sink" if spec.properties else "Audio/Source"
+        media_class ="Audio/Sink" if spec.properties else"Audio/Source"
         # Folder inputs are PiAmp's own playback streams, captured like sources.
-        allowed_classes = {media_class} | ({"Stream/Output/Audio"} if media_class == "Audio/Source" else set())
+        allowed_classes = {media_class} | ({"Stream/Output/Audio"} if media_class =="Audio/Source" else set())
         candidates = [
             node for node in nodes
             if node["media.class"] in allowed_classes
             and _normalize_device_name(spec.target) in {
-                _normalize_device_name(str(node.get("node.name", ""))),
-                _normalize_device_name(str(node.get("node.description", ""))),
+                _normalize_device_name(str(node.get("node.name",""))),
+                _normalize_device_name(str(node.get("node.description",""))),
             }
         ]
         if not candidates:
@@ -234,18 +234,18 @@ def resolve_streams(streams: Sequence[StreamSpec], output: str) -> list[StreamSp
         node = candidates[0]
         positions = node.get("audio.position", [])
         if isinstance(positions, str):
-            positions = positions.strip("[]").replace(",", " ").split()
+            positions = positions.strip("[]").replace(",","").split()
         channel_map = tuple(positions)
-        if not channel_map and node["media.class"] == "Stream/Output/Audio":
-            channel_map = ("FL", "FR")
-        if not channel_map or (node["media.class"] != "Stream/Output/Audio" and len(channel_map) != int(node.get("audio.channels", 0))):
+        if not channel_map and node["media.class"] =="Stream/Output/Audio":
+            channel_map = ("FL","FR")
+        if not channel_map or (node["media.class"] !="Stream/Output/Audio" and len(channel_map) != int(node.get("audio.channels", 0))):
             raise ValueError(f"missing native channel map for meter device: {spec.target}")
         if spec.channels > len(channel_map):
             raise ValueError(f"unavailable configured channel for meter device: {spec.target}")
-        properties = "{ stream.dont-remix = true"
-        if media_class == "Audio/Sink":
-            properties += " stream.capture.sink = true"
-        properties += " }"
+        properties ="{ stream.dont-remix = true"
+        if media_class =="Audio/Sink":
+            properties +=" stream.capture.sink = true"
+        properties +=" }"
         resolved.append(replace(
             spec, target=node["node.name"], channels=len(channel_map),
             channel_map=channel_map, properties=properties,
@@ -272,7 +272,7 @@ def render_bar(level_db: float, width: int = BAR_WIDTH) -> str:
     """Render a text VU bar for a level clamped to [MIN_LEVEL_DB, MAX_LEVEL_DB]."""
     span = MAX_LEVEL_DB - MIN_LEVEL_DB
     filled = int((level_db - MIN_LEVEL_DB) / span * width)
-    return "▔" * max(0, min(width, filled))
+    return"▔" * max(0, min(width, filled))
 
 
 class StreamReader:
@@ -280,7 +280,7 @@ class StreamReader:
     publishes per-channel dBFS levels to a single-slot queue, where the
     newest reading always wins over a stale unread one."""
 
-    def __init__(self, spec: StreamSpec, stdout: BinaryIO, frames: int, level_queue: "queue.Queue[np.ndarray]"):
+    def __init__(self, spec: StreamSpec, stdout: BinaryIO, frames: int, level_queue:"queue.Queue[np.ndarray]"):
         self.spec = spec
         self.stdout = stdout
         self.frame_bytes = frames * spec.channels * BYTES_PER_SAMPLE
@@ -348,7 +348,7 @@ class TerminalUI:
         self.popen = popen
         self.cpu_temp_path = cpu_temp_path
         self.processes: list[subprocess.Popen] = []
-        self.queues: dict[str, "queue.Queue[np.ndarray]"] = {}
+        self.queues: dict[str,"queue.Queue[np.ndarray]"] = {}
         self.levels: dict[str, np.ndarray | None] = {spec.name: None for spec in self.streams}
 
     def start(self) -> None:
@@ -359,7 +359,7 @@ class TerminalUI:
         for spec in self.streams:
             proc = self.popen(spec.command(self.rate, self.frames), stdout=subprocess.PIPE, bufsize=0)
             self.processes.append(proc)
-            level_queue: "queue.Queue[np.ndarray]" = queue.Queue(maxsize=1)
+            level_queue:"queue.Queue[np.ndarray]" = queue.Queue(maxsize=1)
             self.queues[spec.name] = level_queue
             reader = StreamReader(spec, proc.stdout, self.frames, level_queue)
             threading.Thread(target=reader.run, daemon=True).start()
@@ -377,14 +377,14 @@ class TerminalUI:
             if entry.side != side:
                 continue
             if not entry.indices:
-                column.extend([f"  --  {entry.label}", "(no channels configured)"])
+                column.extend([f"  --  {entry.label}","(no channels configured)"])
                 continue
             values = self.levels.get(entry.stream_name)
             if values is None:
-                column.extend([f"  --  {entry.label}", "Waiting for audio..."])
+                column.extend([f"  --  {entry.label}","Waiting for audio..."])
                 continue
             if any(channel_index >= len(values) for channel_index in entry.indices):
-                column.extend([f"  --  {entry.label}", " " * bar_width])
+                column.extend([f"  --  {entry.label}","" * bar_width])
                 continue
             level = max(float(values[channel_index]) for channel_index in entry.indices)
             column.extend([
@@ -398,10 +398,13 @@ class TerminalUI:
         lines.append("")
 
         cpu_temp = read_cpu_temp_celsius(self.cpu_temp_path)
-        time_text = f"{datetime.now():%H:%M}"
-        rows = render_glyph_lines(f"  {time_text}")
+        time_seperator =":"
+        if datetime.now().second % 2 == 0:
+            time_seperator =""
+        time_text = f"{datetime.now():%H{time_seperator}%M}"
+        rows = render_glyph_lines(f" {time_text}")
         if cpu_temp is not None:
-            rows[2] = f"{rows[2]}       {cpu_temp:.0f}\u00b0C"
+            rows[2] = f"{rows[2]}   {cpu_temp:.0f}\u00b0C"
         
         for row_index, row in enumerate(rows):
             lines.append(f"{rows[row_index]}")
@@ -416,8 +419,8 @@ class TerminalUI:
         widths = [max((len(line) for line in column), default=0) for column in columns]
         height = max((len(column) for column in columns), default=0)
         for row in range(height):
-            cells = [(column[row] if row < len(column) else "").ljust(width) for column, width in zip(columns, widths)]
-            lines.append("   ".join(cells).rstrip())
+            cells = [(column[row] if row < len(column) else"").ljust(width) for column, width in zip(columns, widths)]
+            lines.append("  ".join(cells).rstrip())
 
         return lines
 
@@ -426,7 +429,7 @@ class TerminalUI:
         """Return a frame that overwrites the previous one in place."""
         size = shutil.get_terminal_size((80, 24))
         lines = [line[: size.columns - 1] for line in self.render_lines()][: size.lines]
-        return "\033[H" + "".join(f"{line}\033[K\n" for line in lines).rstrip("\n") + "\033[J"
+        return"\033[H" +"".join(f"{line}\033[K\n" for line in lines).rstrip("\n") +"\033[J"
 
     def run(
         self, stop_event: threading.Event | None = None,
@@ -488,5 +491,5 @@ def main() -> None:
         print("PiAmp UI stopped.", flush=True)
 
 
-if __name__ == "__main__":
+if __name__ =="__main__":
     main()

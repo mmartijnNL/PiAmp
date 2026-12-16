@@ -1,0 +1,14 @@
+# Default routes - applied automatically every night at 4am
+Bureau Tijn:
+  AND:
+    TV: 0.0
+    GameCube: 0.0
+WC:
+  OR:
+    AND:
+      TV: 0.0
+      GameCube: 0.0
+    Jazz:
+      Gain: -44.0
+      StartTime: "09:00"
+      EndTime: "23:00"

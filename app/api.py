@@ -40,6 +40,14 @@ class AudioAPI:
                 result["applied"] = self.pipewire_adapter.apply_routes(self.route_manager.state)
             return result
 
+        if action == "reset_default":
+            default_path = payload.get("default_path", "config/default_routes.yaml")
+            self.route_manager.apply_default_routes(default_path)
+            result = {"status": "ok", "state": self.route_manager.state}
+            if self.pipewire_adapter is not None:
+                result["applied"] = self.pipewire_adapter.apply_routes(self.route_manager.state)
+            return result
+
         if action == "status":
             return {"status": "ok", "state": self.route_manager.state}
 

@@ -24,17 +24,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", default="config/config.yaml", help="Path to YAML config")
     parser.add_argument("--routes", "--state", dest="state", default="config/routes.yaml", help="Path to YAML routes")
     parser.add_argument("--no-ui", "--no-meter", dest="no_ui", action="store_true", help="Disable the terminal UI")
-    parser.add_argument("--api-host", default="0.0.0.0", help="API bind host")
-    parser.add_argument("--api-port", type=int, default=8080, help="API bind port")
     return parser
 
 
 class PiAmpService:
-    def __init__(self, config_path: str, state_path: str, api_host: str = "0.0.0.0", api_port: int = 8080):
+    def __init__(self, config_path: str, state_path: str):
         self.config_path = Path(config_path)
         self.state_path = Path(state_path)
-        self.api_host = api_host
-        self.api_port = api_port
         self.last_seen: tuple[bytes, bytes] | None = None
         self.api: AudioAPI | None = None
         self.messages: deque[str] = deque(maxlen=6)
@@ -95,10 +91,7 @@ class PiAmpService:
                 self.api.pipewire_adapter.apply_routes(retired_zones)
             result = adapter.apply_routes(manager.state)
             self.players.set_routes(manager.state)
-            if self.api is not None:
-                self.api.stop()
-            self.api = AudioAPI(manager, adapter, host=self.api_host, port=self.api_port)
-            self.api.start()
+            self.api = AudioAPI(manager, adapter)
             previous_monitor = self.level_monitor
             self.level_monitor = candidate_monitor
             self.monitor_config = config
@@ -229,15 +222,13 @@ class PiAmpService:
         finally:
             if self.level_monitor is not None:
                 self.level_monitor.stop()
-            if self.api is not None:
-                self.api.stop()
 
 
 def main() -> None:
     args = build_parser().parse_args()
 
     print("Starting PiAmp...", flush=True)
-    service = PiAmpService(args.config, args.state, api_host=args.api_host, api_port=args.api_port)
+    service = PiAmpService(args.config, args.state)
     stop_event = Event()
     if not args.no_ui:
         service.start_ui(stop_event)

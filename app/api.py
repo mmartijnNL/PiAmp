@@ -3,7 +3,8 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import threading
-from typing import Any, Optional
+import traceback
+from typing import Any, Callable, Optional
 
 from .router import RouteManager
 from .pipewire import PipeWireAdapter
@@ -37,6 +38,19 @@ class RouteHandler(BaseHTTPRequestHandler):
             applied = adapter.apply_routes(state)
         self._send_json(200, {"status": "ok", "state": state, "applied": applied})
 
+    def _handle(self, action: Callable[[], None]) -> None:
+        """Run a POST handler, converting exceptions into JSON error responses."""
+        try:
+            action()
+        except (KeyError, TypeError, ValueError) as exc:
+            # Bad or missing request data.
+            self._send_json(400, {"status": "error", "error": str(exc)})
+        except FileNotFoundError as exc:
+            self._send_json(404, {"status": "error", "error": str(exc)})
+        except Exception as exc:  # noqa: BLE001 - e.g. PipeWire command failures
+            traceback.print_exc()
+            self._send_json(500, {"status": "error", "error": f"{type(exc).__name__}: {exc}"})
+
     def do_GET(self) -> None:
         if self.path in ("/", "/api", "/api/routes", "/api/routes/status"):
             self._send_json(200, {"status": "ok", "state": self.route_manager.state})
@@ -45,24 +59,33 @@ class RouteHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         if self.path == "/api/routes/reset_default":
-            payload = self._read_body()
-            default_path = str(payload.get("default_path", "config/default_routes.yaml"))
-            self.route_manager.apply_default_routes(default_path)
-            self._apply()
+            self._handle(self._post_reset_default)
         elif self.path == "/api/routes/route":
-            payload = self._read_body()
-            input_name = str(payload["input"])
-            zones = payload.get("zones", ["all"])
-            gain_db = float(payload.get("gain_db", 0.0))
-            self.route_manager.route(input_name, zones, gain_db)
-            self._apply()
+            self._handle(self._post_route)
         elif self.path == "/api/routes/routes":
-            payload = self._read_body()
-            routes = payload["routes"]
-            self.route_manager.route_many(routes)
-            self._apply()
+            self._handle(self._post_routes)
         else:
             self._send_json(404, {"error": "not found"})
+
+    def _post_reset_default(self) -> None:
+        payload = self._read_body()
+        default_path = str(payload.get("default_path", "config/default_routes.yaml"))
+        self.route_manager.apply_default_routes(default_path)
+        self._apply()
+
+    def _post_route(self) -> None:
+        payload = self._read_body()
+        input_name = str(payload["input"])
+        zones = payload.get("zones", ["all"])
+        gain_db = float(payload.get("gain_db", 0.0))
+        self.route_manager.route(input_name, zones, gain_db)
+        self._apply()
+
+    def _post_routes(self) -> None:
+        payload = self._read_body()
+        routes = payload["routes"]
+        self.route_manager.route_many(routes)
+        self._apply()
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: ARG002
         pass

@@ -109,25 +109,6 @@ class PiAmpService:
             self.log(error)
             return False
 
-    def apply_default_routes(self) -> bool:
-        """Apply default routes from the default routes file."""
-        if self.api is None:
-            return False
-        try:
-            default_path = Path("config/default_routes.yaml")
-            self.api.route_manager.apply_default_routes(default_path)
-            adapter = self.api.pipewire_adapter
-            if adapter is not None:
-                adapter.apply_routes(self.api.route_manager.state)
-            self.players.set_routes(self.api.route_manager.state)
-            self.log("Applied default routes at scheduled time.")
-            return True
-        except Exception as exc:
-            error = f"ERROR: failed to apply default routes: {exc}"
-            self.active_errors["default_routes"] = error
-            self.log(error)
-            return False
-
     def update_routes(self, now: float | None = None) -> bool:
         if self.api is None:
             return False

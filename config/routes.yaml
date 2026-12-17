@@ -9,5 +9,5 @@ WC:
       GameCube: 0.0
     Jazz:
       Gain: -44.0
-      StartTime: 09:00
-      EndTime: '23:00'
+      StartTime: "09:00"
+      EndTime: "23:00"

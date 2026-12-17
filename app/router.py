@@ -4,11 +4,9 @@ from pathlib import Path
 import time
 from typing import Iterable
 
-import yaml
-
 from .models import SystemConfig
 from .state_store import StateStore
-from .logic import RouteMap, RouteState, RouteSelector, ResolvedRoutes, parse_route_state, uses_fallback
+from .logic import RouteMap, RouteState, RouteSelector, ResolvedRoutes, uses_fallback
 
 
 class RouteManager:
@@ -124,24 +122,3 @@ class RouteManager:
     @property
     def zones(self) -> dict[str, dict[str, object]]:
         return {name: dict(value) for name, value in self._zones.items()}
-
-    def load_default_routes(self, default_path: str | Path) -> RouteState:
-        """Load default routes from a YAML file."""
-        path = Path(default_path)
-        if not path.exists():
-            raise FileNotFoundError(f"default routes file not found: {path}")
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-        return parse_route_state(raw)
-
-    def apply_default_routes(self, default_path: str | Path) -> dict[str, dict[str, float]]:
-        """Apply default routes from a YAML file."""
-        default_routes = self.load_default_routes(default_path)
-        # Filter to only include zones that exist
-        filtered: RouteState = {}
-        for zone_name, route_map in default_routes.items():
-            if zone_name in self._zones:
-                filtered[zone_name] = route_map
-        self.routes = filtered
-        self.state = self.resolve(self._levels)
-        self.save_state()
-        return self.state

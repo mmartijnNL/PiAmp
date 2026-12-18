@@ -17,6 +17,7 @@ from .player import PlayerManager
 from .router import RouteManager
 from .audio import InputLevelMonitor
 from .models import SystemConfig
+from . import webapi
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", default="config/config.yaml", help="Path to YAML config")
     parser.add_argument("--routes", "--state", dest="state", default="config/routes.yaml", help="Path to YAML routes")
     parser.add_argument("--no-ui", "--no-meter", dest="no_ui", action="store_true", help="Disable the terminal UI")
+    parser.add_argument("--no-api", action="store_true", help="Disable the web API")
+    parser.add_argument("--api-host", default="0.0.0.0", help="Web API bind address (default: 0.0.0.0)")
+    parser.add_argument("--api-port", type=int, default=8080, help="Web API port (default: 8080)")
     return parser
 
 
@@ -211,6 +215,12 @@ def main() -> None:
     print("Starting PiAmp...", flush=True)
     service = PiAmpService(args.config, args.state)
     stop_event = Event()
+    if not args.no_api:
+        try:
+            webapi.start_server(args.api_host, args.api_port, routes_path=args.state)
+            print(f"Web API listening on http://{args.api_host}:{args.api_port}", flush=True)
+        except OSError as exc:
+            print(f"ERROR: web API could not start on {args.api_host}:{args.api_port}: {exc}", flush=True)
     if not args.no_ui:
         service.start_ui(stop_event)
     try:

@@ -44,21 +44,27 @@ class RouteHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path.rstrip("/") == "/api/routes":
-            try:
-                routes = self._load_routes_file()
-                self._send_json(200, {"routes": routes})
-            except yaml.YAMLError as exc:
-                self._send_json(409, {"error": f"routes file is not valid YAML: {exc}"})
-            except OSError as exc:
-                self._send_json(500, {"error": str(exc)})
+            self._send_current_routes(200)
         else:
             self._send_json(404, {"error": "not found"})
+
+    def _send_current_routes(self, status: int, extra: dict[str, Any] | None = None) -> None:
+        """Load the routes file and send it, optionally merged with extra fields (e.g. status)."""
+        try:
+            routes = self._load_routes_file()
+        except yaml.YAMLError as exc:
+            self._send_json(409, {"error": f"routes file is not valid YAML: {exc}"})
+            return
+        except OSError as exc:
+            self._send_json(500, {"error": str(exc)})
+            return
+        self._send_json(status, {**(extra or {}), "routes": routes})
 
     def do_POST(self) -> None:
         path = self.path.rstrip("/")
         if path == "/api/routes":
             self._set_routes()
-        elif path == "/api/routes/reset_default":
+        elif path == "/api/routes/reset":
             self._reset_default()
         else:
             self._send_json(404, {"error": "not found"})
@@ -88,10 +94,11 @@ class RouteHandler(BaseHTTPRequestHandler):
             )
         except yaml.YAMLError as exc:
             self._send_json(409, {"error": f"routes file is not valid YAML: {exc}"})
+            return
         except OSError as exc:
             self._send_json(500, {"error": str(exc)})
             return
-        self._send_json(200, {"status": "ok"})
+        self._send_current_routes(200, {"status": "ok"})
 
     def _reset_default(self) -> None:
         """Copy the default routes file over the live routes file."""
@@ -105,12 +112,14 @@ class RouteHandler(BaseHTTPRequestHandler):
             self.routes_path.write_text(content, encoding="utf-8")
         except yaml.YAMLError as exc:
             self._send_json(500, {"error": f"default routes file is not valid YAML: {exc}"})
+            return
         except ValueError as exc:
             self._send_json(500, {"error": f"default routes file is invalid: {exc}"})
+            return
         except OSError as exc:
             self._send_json(500, {"error": str(exc)})
             return
-        self._send_json(200, {"status": "ok"})
+        self._send_current_routes(200, {"status": "ok"})
 
 
 def start_server(

@@ -5,9 +5,9 @@ Bureau Tijn:
 WC:
   OR:
     AND:
-      TV: 0.0
-      GameCube: 0.0
+      TV: -6.0
+      GameCube: -6.0
     Jazz:
-      Gain: -44.0
+      Gain: -46.0
       StartTime: "09:00"
       EndTime: "23:00"
